@@ -85,6 +85,12 @@ export class YouTubeVideo extends EventTarget {
     );
   }
 
+  destroy() {
+    clearInterval(this._clock);
+    for (const id of Object.values(this._timers)) clearTimeout(id);
+    if (this.player && this.player.destroy) this.player.destroy();
+  }
+
   _emit(type) {
     this.dispatchEvent(new Event(type));
   }
@@ -100,7 +106,7 @@ export class YouTubeVideo extends EventTarget {
     this.readyState = 1;
     this.player.setVolume(Math.round(this._volume * 100));
     this._emit('loadedmetadata');
-    setInterval(() => {
+    this._clock = setInterval(() => {
       if (this.seeking) this._checkSeek();
       if (this.state === PLAYING) {
         if (!this.seeking) this._last = this.player.getCurrentTime();
