@@ -1,0 +1,139 @@
+{
+  "format_version": "0.2-draft",
+  "title": "함수가 되려면 필요한 두 가지 조건",
+  "video": {
+    "src": "https://www.youtube.com/watch?v=TI75fW6w71k",
+    "source": "TI75fW6w71k",
+    "duration_sec": 670.821,
+    "loudness": {
+      "integrated_lufs": -14,
+      "momentary_max_lufs": -4.2
+    }
+  },
+  "narration_audio": {
+    "integrated_lufs": -14.6
+  },
+  "speech_style": "합니다체",
+  "cues": [
+    {
+      "id": "A",
+      "pause_at_sec": 37.838,
+      "resume_at_sec": 37.838,
+      "narration_display": [
+        "선생님이 칠판에 '함수'라고 쓰고, 그 옆에 영어로 'function'이라고 썼습니다.",
+        "그 오른쪽에는 기계를 나타내는 상자를 그렸습니다.",
+        "상자 위에는 숫자 2가 있고, 거기서 상자 안으로 화살표가 내려갑니다.",
+        "상자 안에는 '+3'이라고 썼습니다.",
+        "상자 아래에는 상자에서 나온 숫자 5가 있습니다.",
+        "들어가는 숫자 2, 그 옆에는 x라고 쓰고, 나오는 숫자 5, 그 옆에는 y라고 썼습니다.",
+        "선생님이 함숫값이라고 부른 것은 상자에서 나온 숫자 5, 곧 y입니다.",
+        "끝으로 상자에서 오른쪽으로 화살표를 긋고, 그 끝에 '함수'라고 썼습니다."
+      ],
+      "audio_file": "audio/A.mp3",
+      "status": "published"
+    },
+    {
+      "id": "B",
+      "pause_at_sec": 61.517,
+      "resume_at_sec": 61.517,
+      "narration_display": [
+        "선생님이 작은 리모컨을 손에 들었습니다.",
+        "칠판에는 정비례를 설명하는 글과 표가 화면으로 떠 있었습니다.",
+        "선생님이 리모컨의 버튼을 누르자, 그 글과 표가 사라졌습니다."
+      ],
+      "audio_file": "audio/B.mp3",
+      "status": "published"
+    },
+    {
+      "id": "C",
+      "pause_at_sec": 82.588,
+      "resume_at_sec": 82.588,
+      "narration_display": [
+        "선생님이 리모컨을 다시 누르자, 사라졌던 글과 표가 다시 나타났습니다.",
+        "이어서 화면이 다음 쪽으로 넘어가, 과자의 개수와 무게를 나타낸 표가 있는 문제가 나타났습니다."
+      ],
+      "audio_file": "audio/C.mp3",
+      "status": "published"
+    },
+    {
+      "id": "D",
+      "pause_at_sec": 140.876,
+      "resume_at_sec": 140.876,
+      "narration_display": [
+        "선생님이 기계 그림을 지우고 새 그림을 그렸습니다.",
+        "세로로 긴 타원 두 개를 왼쪽과 오른쪽에 나란히 그렸습니다.",
+        "왼쪽 타원 위에는 X, 오른쪽 타원 위에는 Y라고 썼습니다.",
+        "타원 하나가 집합 하나입니다.",
+        "집합 X의 원소는 위에서부터 숫자 1, 2, 3입니다.",
+        "집합 Y의 원소는 위에서부터 숫자 4, 5, 6, 7입니다.",
+        "그리고 집합 X의 원소에서 집합 Y의 원소로 화살표를 네 개 그었습니다.",
+        "숫자 1에서 숫자 5로, 숫자 2에서 숫자 4로 갑니다.",
+        "숫자 3에서는 화살표가 두 개 나가서, 숫자 6과 숫자 7로 갑니다."
+      ],
+      "audio_file": "audio/D.mp3",
+      "status": "published"
+    },
+    {
+      "id": "E",
+      "pause_at_sec": 239.921,
+      "resume_at_sec": 239.921,
+      "narration_display": [
+        "선생님이 두 타원 안의 숫자와 화살표를 지우고, 사람 이름을 썼습니다.",
+        "집합 X에는 위에서부터 정승제, 심주석, 차현우라고 썼습니다.",
+        "집합 Y에는 위에서부터 이하영, 이미지, 정유빈이라고 썼습니다.",
+        "그리고 집합 X의 이름에서 집합 Y의 이름으로 화살표를 세 개 그었습니다.",
+        "정승제에서 이하영으로, 심주석에서 정유빈으로, 차현우에서 이미지로 갑니다."
+      ],
+      "audio_file": "audio/E.mp3",
+      "status": "published"
+    },
+    {
+      "id": "F",
+      "pause_at_sec": 301.407,
+      "resume_at_sec": 301.407,
+      "narration_display": [
+        "선생님이 왼쪽 타원, 집합 X 아래에 '정의역'이라고 썼습니다."
+      ],
+      "audio_file": "audio/F.mp3",
+      "status": "published"
+    },
+    {
+      "id": "G",
+      "pause_at_sec": 305.896,
+      "resume_at_sec": 305.896,
+      "narration_display": [
+        "오른쪽 타원, 집합 Y 아래에는 '공역'이라고 썼습니다."
+      ],
+      "audio_file": "audio/G.mp3",
+      "status": "published"
+    },
+    {
+      "id": "H",
+      "pause_at_sec": 371.585,
+      "resume_at_sec": 371.585,
+      "narration_display": [
+        "칠판에는 '함수'라고 쓰고 테두리를 둘러 표시해 두었습니다.",
+        "선생님은 그 아래에 함수가 되려면 지켜야 할 조건 두 가지를 영어 낱말로 적었습니다.",
+        "1번은 영어로 all, '모두'라는 뜻입니다.",
+        "2번은 영어로 one, '하나'라는 뜻입니다.",
+        "두 낱말에는 밑줄을 그어 강조했습니다.",
+        "'함수' 오른쪽에는 '정의역'이라고 쓰고, 바로 아래에 남자를 뜻하는 한자 '남'을 썼습니다."
+      ],
+      "audio_file": "audio/H.mp3",
+      "status": "published"
+    },
+    {
+      "id": "I",
+      "pause_at_sec": 564.675,
+      "resume_at_sec": 564.675,
+      "narration_display": [
+        "선생님이 칠판에 자동판매기를 그렸습니다.",
+        "세로로 긴 네모 안에 버튼 여섯 개를 두 줄로 그렸습니다.",
+        "윗줄 버튼에는 왼쪽부터 콜라, 사이다, 물이라고 썼습니다.",
+        "아랫줄 버튼에는 왼쪽부터 포도, 식혜, 죽이라고 썼습니다."
+      ],
+      "audio_file": "audio/I.mp3",
+      "status": "published"
+    }
+  ]
+}

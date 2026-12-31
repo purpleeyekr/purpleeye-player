@@ -1,0 +1,118 @@
+/* 색은 칠판에서 가져왔다: 칠판 초록, 흰 분필, 노란 분필, 나무 받침 */
+:root {
+  --board: #1f3b30;
+  --board-deep: #162b23;
+  --chalk: #f4f1e6;
+  --yellow: #f3d56b;
+  --wood: #a86f3d;
+  --paper: #fbfaf5;
+  --ink: #18231e;
+  --soft: #4c5a53;
+  --line: #c9cec4;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.125rem/1.65 "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+h1, h2, p, ul, ol { margin: 0; }
+h2 { font-size: clamp(1.75rem, 4vw, 2.75rem); line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
+a { color: inherit; }
+:focus-visible { outline: 4px solid #c2500c; outline-offset: 3px; }
+.board :focus-visible { outline-color: var(--yellow); }
+.skip { position: absolute; left: 1rem; top: -5rem; background: var(--yellow); color: var(--ink); padding: .75rem 1rem; z-index: 5; font-weight: 700; }
+.skip:focus { top: 1rem; }
+
+/* 칠판 */
+.board { background: var(--board); color: var(--chalk); }
+.board-in {
+  max-width: 76rem; margin: 0 auto; padding: 1.5rem 1.25rem 2.5rem;
+  display: grid; gap: 1.25rem;
+}
+.brand { font-weight: 800; }
+.brand span { font-weight: 400; margin-left: .5rem; }
+h1 { font-size: 2.75rem; line-height: 1.12; font-weight: 800; letter-spacing: -0.03em; }
+.drawing { width: min(64vw, 15rem); height: auto; justify-self: center; }
+.spoken { max-width: 32rem; }
+.go {
+  justify-self: start; background: var(--yellow); color: var(--ink); font-weight: 700;
+  text-decoration: none; padding: .85rem 1.5rem; border-radius: 4px;
+}
+.tray { height: 1.1rem; background: var(--wood); position: relative; }
+.tray i { position: absolute; bottom: 100%; height: .5rem; width: 4rem; border-radius: 3px; background: var(--chalk); right: 14%; }
+.tray i + i { background: var(--yellow); width: 2.5rem; right: calc(14% + 5rem); }
+
+/* 재생기 */
+.player { max-width: 76rem; margin: 0 auto; padding: 3rem 1.25rem 2.5rem; outline: none; }
+.player-head p { margin-top: .5rem; color: var(--soft); }
+.screen { margin-top: 1.5rem; display: grid; gap: 1.25rem 0; }
+.left { min-width: 0; }
+.frame { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; background: #000; }
+.frame iframe, .frame > div { display: block; width: 100%; height: 100%; border: 0; }
+.now { background: var(--board-deep); color: var(--chalk); padding: 1.25rem; min-height: 9rem; border-top: 6px solid var(--wood); }
+.now-label { font-weight: 700; color: var(--chalk); margin-bottom: .5rem; }
+body[data-mode="cue"] .now, body[data-mode="pausing"] .now { border-color: var(--yellow); }
+body[data-mode="cue"] .now-label, body[data-mode="pausing"] .now-label { color: var(--yellow); }
+#narration-text p + p { margin-top: .35rem; }
+.problem { font-weight: 700; color: #a02414; }
+.problem:not(:empty) { margin-top: 1rem; }
+
+.controls { margin-top: 1.25rem; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+button, select { font: inherit; color: inherit; min-height: 3rem; border-radius: 4px; border: 2px solid var(--ink); background: #fff; }
+button { padding: .5rem 1rem; font-weight: 600; cursor: pointer; }
+button.main { grid-column: 1 / -1; background: var(--board); color: var(--chalk); border-color: var(--board); min-height: 3.75rem; font-size: 1.35rem; font-weight: 800; }
+button[aria-disabled="true"] { color: #6a736e; border-color: #9aa39d; cursor: not-allowed; }
+button.main[aria-disabled="true"] { background: #dfe3dd; border-color: #9aa39d; color: #4c5a53; }
+.seek { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .9rem; margin-top: 1rem; }
+.seek input { flex: 1 1 12rem; min-width: 0; height: 3rem; accent-color: var(--board); }
+#time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.options { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; margin-top: .5rem; }
+select { padding: 0 .6rem; margin-left: .35rem; }
+.check { display: inline-flex; align-items: center; gap: .5rem; min-height: 3rem; }
+.check input { width: 1.4rem; height: 1.4rem; accent-color: var(--board); }
+.answer:not(:empty) { margin-top: .5rem; font-weight: 600; }
+.keys { margin-top: 1rem; }
+.keys summary { cursor: pointer; font-weight: 600; padding: .6rem 0; }
+.keys ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+kbd { font: inherit; font-weight: 700; border: 2px solid var(--line); border-radius: 4px; padding: 0 .5rem; margin-right: .3rem; }
+
+/* 해설 목록 */
+.list { max-width: 76rem; margin: 0 auto; padding: 2rem 1.25rem 3.5rem; }
+.list > p { color: var(--soft); margin-top: .4rem; }
+#cue-list { list-style: none; padding: 0; margin-top: 1.25rem; border-top: 2px solid var(--ink); }
+#cue-list li { border-bottom: 1px solid var(--line); }
+#cue-list button { width: 100%; border: 0; border-radius: 0; background: none; text-align: left; display: grid; grid-template-columns: 4rem 1fr; padding: .9rem .25rem; font-weight: 400; }
+#cue-list button:hover { background: #eef0e6; }
+#cue-list .when { font-weight: 800; font-variant-numeric: tabular-nums; }
+#cue-list li[aria-current="true"] button { background: var(--yellow); }
+
+.why { background: var(--yellow); padding: 3.5rem 1.25rem; }
+.why h2, .why p { max-width: 72rem; margin-inline: auto; }
+.why h2 { font-size: clamp(2.2rem, 7vw, 5rem); }
+.why p { margin-top: 1.25rem; }
+.notes { max-width: 76rem; margin: 0 auto; padding: 3rem 1.25rem; }
+.notes h2 { font-size: 1.5rem; }
+.notes ul { margin-top: .9rem; padding-left: 1.2rem; max-width: 46rem; }
+.notes li + li { margin-top: .5rem; }
+footer { padding: 1.5rem 1.25rem 2.5rem; max-width: 76rem; margin: 0 auto; color: var(--soft); }
+
+@media (min-width: 56rem) {
+  .board-in { grid-template-columns: 1.15fr 1fr; column-gap: 3rem; padding: 2rem 2rem 3rem; align-items: start; }
+  .brand { grid-column: 1; }
+  h1 { grid-column: 1; font-size: 5.25rem; margin-top: 2rem; }
+  .drawing { grid-column: 2; grid-row: 1 / span 4; width: 100%; max-width: 28rem; align-self: center; }
+  .spoken, .go { grid-column: 1; }
+  .player, .list, .notes, footer { padding-inline: 2rem; }
+  .screen { grid-template-columns: 1.9fr 1fr; }
+  .left { padding-right: 1.25rem; }
+  .now { border-top: 0; border-left: 6px solid var(--wood); padding: 1.5rem; }
+  .controls { grid-template-columns: repeat(4, 1fr); }
+  .why { padding: 5rem 2rem; }
+  .why p { font-size: 1.35rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

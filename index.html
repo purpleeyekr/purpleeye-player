@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>칠판을 들려 드립니다 | 퍼플아이 수학 강의 해설</title>
+  <meta name="description" content="수학 강의를 멈추고 칠판에 쓴 것을 말로 들려주는, 시각장애 학생을 위한 해설 재생기 시제품입니다.">
+  <meta name="theme-color" content="#1f3b30">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3b30'/%3E%3Cpath d='M7 22 25 10' stroke='%23f3d56b' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#player">강의 재생기로 바로 가기</a>
+
+  <header class="board">
+    <div class="board-in">
+      <p class="brand">퍼플아이 <span>수학 강의 해설 시제품</span></p>
+      <h1>칠판을 <br>들려 드립니다</h1>
+      <!-- 함수 기계 그림. 아래 문장이 이 그림을 말로 옮긴 것이라 화면낭독기에는 숨긴다 -->
+      <svg class="drawing" viewBox="0 0 420 400" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g stroke="#f4f1e6" stroke-width="6">
+          <path d="M92 142c70-4 160-3 232 1 2 36 1 76-1 112-76 3-156 3-230 0-3-38-3-76-1-113Z"/>
+          <path d="M208 66c1 22 0 44 1 66m-15-17 15 18 14-19"/>
+          <path d="M209 264c-1 20 0 40 0 58m-15-16 15 18 14-19"/>
+        </g>
+        <g fill="#f4f1e6" font-family="Pretendard Variable, Pretendard, sans-serif" font-weight="700" text-anchor="middle">
+          <text x="208" y="52" font-size="52">2</text>
+          <text x="209" y="222" font-size="66" fill="#f3d56b">+3</text>
+          <text x="209" y="384" font-size="52">5</text>
+        </g>
+      </svg>
+      <p class="spoken">상자 위에는 숫자 2가 있고, 거기서 상자 안으로 화살표가 내려갑니다. 상자 안에는 더하기 3이라고 썼습니다. 상자 아래에는 상자에서 나온 숫자 5가 있습니다.</p>
+      <a class="go" href="#player">강의 들어 보기</a>
+    </div>
+    <div class="tray" aria-hidden="true"><i></i><i></i></div>
+  </header>
+
+  <main>
+    <section id="player" class="player" aria-labelledby="player-h" tabindex="-1">
+      <div class="player-head">
+        <h2 id="player-h">함수가 되려면 필요한 두 가지 조건</h2>
+        <p>고등학교 1학년 수학, 11분 강의입니다. 강의가 아홉 번 멈추고 칠판을 설명합니다.</p>
+      </div>
+      <div class="screen">
+        <div class="left">
+          <div class="frame"><div id="youtube"></div></div>
+      <p id="problem" class="problem" role="alert"></p>
+      <p id="narration-alert" class="problem" role="alert"></p>
+      <audio id="narration" preload="auto"></audio>
+
+      <div class="controls" role="group" aria-label="재생 조작">
+        <button type="button" id="btn-play" class="main" aria-disabled="true">재생</button>
+        <button type="button" id="btn-back">10초 뒤로</button>
+        <button type="button" id="btn-forward">10초 앞으로</button>
+        <button type="button" id="btn-replay" aria-disabled="true">해설 다시 듣기</button>
+        <button type="button" id="btn-skip" aria-disabled="true">해설 건너뛰기</button>
+      </div>
+      <div class="seek">
+        <label for="seek">위치</label>
+        <input type="range" id="seek" min="0" max="0" step="1" value="0">
+        <span id="time"></span>
+      </div>
+      <div class="options">
+        <span><label for="rate-lecture">강의 속도</label> <select id="rate-lecture"></select></span>
+        <span><label for="rate-narration">해설 속도</label> <select id="rate-narration"></select></span>
+        <label class="check"><input type="checkbox" id="opt-keys" checked> 단축키 쓰기</label>
+      </div>
+      <p id="answer" class="answer" role="status"></p>
+        </div>
+        <div class="now">
+          <p id="now-label" class="now-label">해설</p>
+          <!-- 해설 음성과 화면낭독기가 겹치지 않게 자동 낭독 영역으로 만들지 않았다 -->
+          <div id="narration-text"><p>재생하면 37초에 첫 해설이 나옵니다. 강의가 멈추고, 두 음이 울린 뒤 해설이 시작됩니다.</p></div>
+        </div>
+      </div>
+      <details class="keys">
+        <summary>단축키</summary>
+        <ul>
+          <li><kbd>K</kbd> 재생, 일시정지</li>
+          <li><kbd>J</kbd> 10초 뒤로</li>
+          <li><kbd>L</kbd> 10초 앞으로</li>
+          <li><kbd>R</kbd> 해설 다시 듣기</li>
+          <li><kbd>N</kbd> 해설 건너뛰기</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="list" aria-labelledby="list-h">
+      <h2 id="list-h">해설 아홉 곳</h2>
+      <p>누르면 그 자리로 가서 해설부터 들려줍니다.</p>
+      <ol id="cue-list"></ol>
+    </section>
+
+    <section class="why" aria-labelledby="why-h">
+      <h2 id="why-h">“여기에 이걸 더하면”</h2>
+      <p>화면을 보는 학생은 “여기”가 어디인지 압니다. 소리로 듣는 학생은 모릅니다. 그래서 강사가 칠판에 쓴 뒤 강의를 멈추고, 무엇을 어디에 썼는지 말한 다음 이어서 틉니다.</p>
+    </section>
+
+    <section class="notes" aria-labelledby="notes-h">
+      <h2 id="notes-h">알려 드립니다</h2>
+      <ul>
+        <li>만들고 있는 시제품입니다. 해설 글은 초안이며 고칠 수 있습니다.</li>
+        <li>해설 음성은 인공지능 목소리입니다.</li>
+        <li>강의 영상은 <a href="https://www.youtube.com/watch?v=TI75fW6w71k">EBSi 유튜브 채널의 영상</a>을 유튜브 재생기로 보여 드립니다. EBSi가 만들거나 확인한 해설이 아닙니다.</li>
+        <li>유튜브 광고가 나올 수 있습니다. 광고는 건너뛰거나 설명해 드리지 못합니다.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>퍼플아이(purpleeye)</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
