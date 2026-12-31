@@ -8,6 +8,8 @@
  *  - 명령이 다른 창(iframe)을 거친다. 2026-12-31 크로미움에서 8번 재니 0~8ms 지나쳐 멈춰, 따로 앞당기지 않는다.
  *  - 한 번도 틀지 않은 상태에서 위치를 옮기면 재생이 시작돼 버린다 → 위치를 기억해 두었다가 틀 때 옮긴다.
  *  - 위치를 옮긴 직후에는 옛 시각을 돌려준다 → 새 위치에 닿을 때까지 "옮기는 중(seeking)"으로 둔다.
+ *  - 광고가 나오는 동안 상태는 "시작 전(-1)"이고 getCurrentTime()은 광고의 시각을 준다(2026-12-31 공개 주소에서 확인)
+ *    → 그 시각은 쓰지 않고, 광고 중에 정한 위치는 강의가 시작될 때 옮긴다.
  */
 const API_SRC = 'https://www.youtube.com/iframe_api';
 const UNSTARTED = -1;
@@ -58,6 +60,9 @@ export class YouTubeVideo extends EventTarget {
     this._volume = 1;
     this._seekTo = null; // 옮기는 중인 위치, 또는 아직 틀지 않아 기억해 둔 위치
     this._playWait = null;
+    this._last = 0; // 마지막으로 본 강의 시각
+    this._adClock = null;
+    this.inAd = false;
     this._timers = {};
     loadApi().then(
       (YT) => {
@@ -97,8 +102,27 @@ export class YouTubeVideo extends EventTarget {
     this._emit('loadedmetadata');
     setInterval(() => {
       if (this.seeking) this._checkSeek();
-      if (this.state === PLAYING) this._emit('timeupdate');
+      if (this.state === PLAYING) {
+        if (!this.seeking) this._last = this.player.getCurrentTime();
+        this._emit('timeupdate');
+      }
+      this._watchAd();
     }, 100);
+  }
+
+  /** 틀라고 했는데 "시작 전"인 채로 시각만 흐르면 광고다. */
+  _watchAd() {
+    if (this.state !== UNSTARTED || this.paused) {
+      this._adClock = null;
+      return;
+    }
+    const t = this.player.getCurrentTime();
+    if (this._adClock !== null && t !== this._adClock && !this.inAd) {
+      this.inAd = true;
+      clearTimeout(this._timers.start);
+      this._emit('adstart');
+    }
+    this._adClock = t;
   }
 
   _fail(code) {
@@ -116,6 +140,18 @@ export class YouTubeVideo extends EventTarget {
     this.state = state;
     if (state === PLAYING) {
       this.ended = false;
+      if (this.inAd) {
+        this.inAd = false;
+        this._emit('adend');
+      }
+      if (this._seekTo !== null && Math.abs(this.player.getCurrentTime() - this._seekTo) >= SEEK_NEAR_SEC) {
+        this.seeking = true;
+        this.player.seekTo(this._seekTo, true);
+        this._later('seek', SEEK_TIMEOUT_MS, () => this._endSeek());
+      } else if (this._seekTo !== null) {
+        this.seeking = true;
+        this._endSeek();
+      }
       if (this._playWait) {
         this._playWait.resolve();
         this._playWait = null;
@@ -162,7 +198,6 @@ export class YouTubeVideo extends EventTarget {
     this.ended = false;
     if (this._dormant() && this._seekTo !== null) {
       this.seeking = true;
-      this._later('seek', SEEK_TIMEOUT_MS, () => this._endSeek());
       this.player.seekTo(this._seekTo, true);
     }
     this.player.playVideo();
@@ -194,6 +229,7 @@ export class YouTubeVideo extends EventTarget {
 
   get currentTime() {
     if (this._seekTo !== null) return this._seekTo;
+    if (this.state === UNSTARTED || this.state === CUED) return this._last;
     return this.player && this.readyState ? this.player.getCurrentTime() || 0 : 0;
   }
 
@@ -202,6 +238,7 @@ export class YouTubeVideo extends EventTarget {
     this.ended = false;
     if (!this.player || !this.readyState) return;
     if (this._dormant()) {
+      if (!this.paused) this.seeking = true; // 광고 중: 강의가 시작되면 옮긴다
       queueMicrotask(() => this._emit('seeked')); // 화면의 시각만 바꾼다. 실제 이동은 play()에서 한다
       return;
     }

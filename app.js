@@ -196,6 +196,14 @@ async function main() {
     fn();
   });
 
+  video.addEventListener('adstart', () => {
+    showProblem('');
+    $('answer').textContent = '유튜브 광고가 나오고 있습니다. 광고가 끝나면 강의가 시작됩니다.';
+  });
+  video.addEventListener('adend', () => {
+    $('answer').textContent = '';
+  });
+
   render();
   window.__player = { controller, video };
 }
