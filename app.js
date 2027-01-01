@@ -6,7 +6,8 @@ import { Mode } from './player/machine.js';
 import { YouTubeVideo } from './youtube-video.js';
 import { NarrationPlayer } from './narration-player.js';
 import { findPauses, waveform, snap } from './analyze.js';
-import { readSound, readStrip } from './media-read.js';
+import { readSound, readStrip, openSheets } from './media-read.js';
+import { CRITERIA, AiError, estimateCost, findCues, toCues } from './ai.js';
 import * as P from './project.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,6 +20,7 @@ let project = null;
 let video = null;
 let controller = null;
 let step = 'upload';
+let asking = null; // AI에게 묻는 중이면 그만두게 하는 AbortController
 let selected = null; // 고르고 있는 해설 (project.cues의 한 항목)
 let opening = 0; // 강의를 새로 열 때마다 오르는 번호. 앞 강의의 늦은 결과를 버린다
 const chime = new Chime();
@@ -169,6 +171,7 @@ async function openFile(file) {
     strip: 0,
     cues: [],
   };
+  $('ai-status').textContent = '';
   pendingSubs = []; // 다음 영상에 이 자막이 따라가지 않게 비운다
   $('file-subs').value = '';
   const kept = restore();
@@ -214,6 +217,7 @@ async function openFile(file) {
 }
 
 function release() {
+  if (asking) asking.abort();
   if (!project) return;
   if (project.kind === 'file') URL.revokeObjectURL(project.videoUrl);
   for (const c of project.cues) if (c.audioUrl && c.audioUrl.startsWith('blob:')) URL.revokeObjectURL(c.audioUrl);
@@ -223,7 +227,7 @@ function release() {
 function keep() {
   if (!project.saveKey) return;
   try {
-    localStorage.setItem(project.saveKey, JSON.stringify(project.cues.map(({ pause, text }) => ({ pause, text }))));
+    localStorage.setItem(project.saveKey, JSON.stringify(project.cues.map(({ pause, text, draft, why, unsure }) => ({ pause, text, draft, why, unsure }))));
   } catch {
     /* 저장 공간을 쓸 수 없는 브라우저: 내려받기로 남긴다 */
   }
@@ -242,6 +246,7 @@ function restore() {
 
 function renderAll() {
   renderStages();
+  renderAi();
   renderList();
   renderEditor();
   renderTransport();
@@ -271,6 +276,18 @@ function renderStages() {
   );
 }
 
+function renderAi() {
+  $('ai').hidden = project.kind !== 'file';
+  $('editor-empty').hidden = Boolean(selected) || project.kind !== 'file';
+  const dollars = estimateCost(project.duration);
+  $('ai-cost').textContent = `이 강의(${formatSpoken(project.duration)})의 예상 비용은 약 ${dollars.toFixed(1)}달러입니다. 어림한 값이라 더 나올 수 있습니다.${project.subs.length ? '' : ' 자막을 넣으면 강사의 말도 함께 보고 고릅니다.'}`;
+  const waiting = project.sound === 'busy';
+  $('ai-start').hidden = Boolean(asking);
+  $('ai-stop').hidden = !asking;
+  setOff($('ai-start'), waiting);
+  for (const id of ['ai-key', 'ai-style']) $(id).disabled = Boolean(asking);
+}
+
 const voiceLabel = (c) => {
   if (P.toLines(c.text).length === 0) return '글 없음';
   if (P.hasOwnVoice(c)) return '음성 파일';
@@ -287,7 +304,7 @@ function renderList() {
         const li = el('li');
         const b = el('button');
         b.type = 'button';
-        b.append(el('span', 'num', String(i + 1)), el('span', 't num', P.formatTime(c.pause)), el('span', '', P.toLines(c.text)[0] || '(글을 쓰지 않음)'), el('span', 'v', voiceLabel(c)));
+        b.append(el('span', 'num', String(i + 1)), el('span', 't num', P.formatTime(c.pause)), el('span', '', P.toLines(c.text)[0] || '(글을 쓰지 않음)'), el('span', 'v', c.draft ? `AI 초안, ${voiceLabel(c)}` : voiceLabel(c)));
         b.addEventListener('click', () => pickCue(i));
         li.append(b);
         return li;
@@ -310,11 +327,13 @@ function markCurrent() {
 function renderEditor() {
   const c = selected;
   $('editor-body').hidden = !c;
-  $('editor-empty').hidden = Boolean(c);
+  $('editor-empty').hidden = Boolean(c) || project.kind !== 'file';
   $('editor-h').textContent = c ? `해설 ${project.cues.indexOf(c) + 1} / ${project.cues.length}` : '해설';
   if (!c) return;
   $('cue-time').value = P.formatTime(c.pause);
   if ($('cue-text').value !== c.text) $('cue-text').value = c.text;
+  $('cue-why').hidden = !c.why;
+  $('cue-why').replaceChildren(el('p', '', `AI가 고른 까닭: ${c.why || ''}`), ...(c.unsure ? [el('p', '', `확인할 것: ${c.unsure}`)] : []));
   const heard = P.subtitlesNear(project.subs, c.pause);
   $('cue-subs').hidden = !heard;
   $('cue-subs').textContent = heard ? `이때 강사의 말: ${heard}` : '';
@@ -457,6 +476,82 @@ $('wave').addEventListener('click', (ev) => {
 });
 new ResizeObserver(drawWave).observe($('wave'));
 
+// ---------- AI가 자리 고르기 ----------
+
+$('ai-rules').append(...CRITERIA.map((c) => el('li', '', c)));
+
+$('ai').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const status = (t) => {
+    $('ai-status').textContent = t;
+  };
+  if (asking) return;
+  if (isOff($('ai-start'))) {
+    status('강의 소리를 읽고 있습니다. 다 읽으면 누를 수 있습니다.');
+    return;
+  }
+  const key = $('ai-key').value.trim();
+  if (!key) {
+    status('API 키를 먼저 넣어 주세요.');
+    $('ai-key').focus();
+    return;
+  }
+  const n = project.cues.length;
+  if (n && !window.confirm(`지금 있는 해설 ${n}곳이 AI가 고른 자리로 바뀝니다. 되돌릴 수 없습니다. 계속할까요?`)) return;
+  const current = project;
+  const job = new AbortController();
+  asking = job;
+  let spent = 0;
+  let sheets = null;
+  renderAi();
+  $('ai-stop').focus();
+  const paid = () => (spent ? ` 쓴 비용은 약 ${spent.toFixed(2)}달러입니다.` : '');
+  try {
+    status('강의 화면을 뽑는 중입니다.');
+    sheets = await openSheets(current.videoUrl);
+    const found = await findCues({
+      auth: { 'x-api-key': key },
+      duration: current.duration,
+      subs: current.subs,
+      style: $('ai-style').value,
+      signal: job.signal,
+      getSheet: (times) => sheets.sheet(times),
+      onCost: (c) => {
+        spent += c;
+      },
+      onStep: (s) => {
+        const where = s.parts > 1 ? `${s.parts}부분 가운데 ${s.part}째. ` : '';
+        if (s.stage === 'asking') status(`${where}AI가 화면을 보고 자리를 고르는 중입니다. 몇 분 걸릴 수 있습니다.`);
+        else if (s.sheet === 1) status(`${where}강의 화면을 뽑는 중입니다.`);
+      },
+    });
+    if (job.signal.aborted || current !== project) return;
+    const cues = toCues(found, current.pauses, current.duration);
+    if (cues.length === 0) {
+      status(`AI가 멈출 자리를 찾지 못했습니다. 있던 해설은 그대로 두었습니다.${paid()}`);
+      return;
+    }
+    narration.pause();
+    current.cues = cues;
+    selected = cues[0];
+    if (step === 'play') go('play');
+    else changed();
+    status(`AI가 ${cues.length}곳을 골랐습니다.${paid()} 글은 초안이니 하나씩 확인해 주세요.`);
+  } catch (err) {
+    if (current !== project) return;
+    if (job.signal.aborted) status(`그만두었습니다. 있던 해설은 그대로입니다.${paid()}`);
+    else {
+      if (!(err instanceof AiError)) console.error(err);
+      status(`${err instanceof AiError ? err.message : '강의 화면을 뽑지 못했습니다.'}${paid()}`);
+    }
+  } finally {
+    if (sheets) sheets.close();
+    if (asking === job) asking = null;
+    if (project) renderAi();
+  }
+});
+$('ai-stop').addEventListener('click', () => asking && asking.abort());
+
 // ---------- 만들기 ----------
 
 function pickCue(i) {
@@ -529,6 +624,7 @@ $('cue-snap').addEventListener('click', () => {
 $('cue-text').addEventListener('input', () => {
   narration.pause();
   selected.text = $('cue-text').value;
+  selected.draft = false; // 사람이 고친 글
   keep();
   renderStages();
   renderList();
